@@ -4,7 +4,7 @@ A training and operations system that uses AI to turn standard operating procedu
 
 I built the original system at Vital Cryotherapy Vancouver, where I work part-time while studying. It runs on Claude, set up separately for the business and connected to the company's Google Docs, Slack and Gmail. The real SOPs, prompts and customer information are internal, so they aren't here. I wrote this repository in December 2026 to show how the system works. It describes the real system, and it packages the main tasks as three reusable Claude skills. They're rewritten for a made-up bike rental shop, with a worked example and test cases.
 
-| | |
+| At a glance | |
 |---|---|
 | **My role** | Proposed, designed and built the system with Claude; tested each stage with staff; revised it based on management's notes |
 | **Built with** | Claude, Google Docs, Slack and Gmail connectors (MCP), Claude in Chrome for screenshots |
@@ -19,28 +19,28 @@ The SOPs already existed, but new staff learned them by memorizing the steps and
 
 ## How I built it, one stage at a time
 
-I didn't start with AI, and I didn't build everything at once. Each part of the system went through the same cycle before the next one started.
+I didn't start with AI, and I didn't build everything at once. Each part of the system went through the same cycle before the next one started. Each box names who does that step.
 
 ```mermaid
-flowchart LR
-    subgraph ME["Me, as builder"]
-        P["1. Proposal<br/>how it will work<br/>and the benefit"]
-        B["3. Build it<br/>with Claude"]
-        T["4. Test it<br/>with staff"]
-        I["6. Revise<br/>from the notes"]
-    end
-    subgraph MG["Management"]
-        A{"2. Approve<br/>the idea?"}
-        RV{"5. Review<br/>and make notes"}
-        RO["7. Roll out<br/>Slack message, sometimes<br/>a short video"]
-    end
+flowchart TD
+    P["<b>Me</b><br/>Proposal: how it will work<br/>and the benefit"]:::me
+    A{"<b>Management</b><br/>Approve the idea?"}:::mg
+    B["<b>Me</b><br/>Build it with Claude"]:::me
+    T["<b>Staff</b><br/>Test it"]:::st
+    R{"<b>Management</b><br/>Review and make notes"}:::mg
+    V["<b>Me</b><br/>Revise from the notes"]:::me
+    O["<b>Management</b><br/>Roll out: Slack message,<br/>sometimes a short video"]:::mg
     P --> A
-    A -->|yes| B
     A -->|no| P
-    B --> T --> RV
-    RV -->|changes needed| I
-    I --> T
-    RV -->|ready| RO
+    A -->|yes| B --> T --> R
+    R -->|changes needed| V --> T
+    R -->|ready| O
+    classDef me fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef mg fill:#fde68a,stroke:#b45309,color:#111
+    classDef st fill:#dcfce7,stroke:#15803d,color:#111
+    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
+    classDef cl fill:#fce7f3,stroke:#be185d,color:#111
+    classDef db fill:#f3f4f6,stroke:#4b5563,color:#111
 ```
 
 1. **Proposal.** I showed management how the next piece would work and what it would improve.
@@ -54,19 +54,36 @@ flowchart LR
 The system grew in these stages, roughly in this order:
 
 ```mermaid
-flowchart TD
-    S1["Stage 1. Review the existing SOPs<br/>ask staff why each step exists,<br/>propose changes, list the edge cases"]
-    S2["Stage 2. Clear steps with screenshots<br/>tried video first, switched to<br/>annotated stills captured by Claude"]
-    S3["Stage 3. Explain the why<br/>audio walkthroughs with expandable text,<br/>video only for hands-on tasks"]
-    S4["Stage 4. Quizzes and tests<br/>focused on edge cases"]
-    S5["Stage 5. Approved answers document<br/>for the questions clients ask most"]
-    S6["Stage 6. Reply assistant<br/>Gmail drafts, then text messages"]
-    S7["Stage 7. Suggestion system<br/>red and blue edits, Slack alerts,<br/>management notes from books and seminars"]
-    S8["In progress<br/>supplies, reviews, booking by text,<br/>churn prediction"]
-    S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
+flowchart TB
+    subgraph R1["Training"]
+        direction LR
+        S1["1. Review the<br/>SOPs with staff"] --> S2["2. Steps and<br/>screenshots"] --> S3["3. Audio and<br/>video on why"] --> S4["4. Edge-case<br/>quizzes"]
+    end
+    subgraph R2["Clients and improvement"]
+        direction LR
+        S5["5. Approved<br/>answers doc"] --> S6["6. Reply<br/>assistant"] --> S7["7. Suggestion<br/>system"] --> S8["Now: new<br/>features"]
+    end
+    R1 --> R2
+    class S1,S2,S3,S4,S5,S6,S7 me
+    class S8 db
+    classDef me fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef mg fill:#fde68a,stroke:#b45309,color:#111
+    classDef st fill:#dcfce7,stroke:#15803d,color:#111
+    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
+    classDef cl fill:#fce7f3,stroke:#be185d,color:#111
+    classDef db fill:#f3f4f6,stroke:#4b5563,color:#111
 ```
 
-Stage 1 shaped everything after it. I went through every step of the existing SOPs with staff, asked why each step existed, and wrote proposals for management where a step was unclear, unnecessary or could be done better. We also listed the edge cases for each process. Only after the improved steps had been approved and tested did Claude start building them out.
+| Stage | What we added |
+|---|---|
+| 1. Review the SOPs with staff | Went through every step with staff, asked why it existed, proposed changes to management and listed the edge cases. |
+| 2. Steps and screenshots | Rewrote the approved steps in one format. Tried video first, then switched to annotated screenshots captured by Claude. |
+| 3. Audio and video on why | Audio walkthroughs, with the same explanation as expandable text. Video only for hands-on tasks. |
+| 4. Edge-case quizzes | Quizzes and tests, mostly on edge cases. |
+| 5. Approved answers doc | One document of approved answers to the questions clients ask most, checked before replying. |
+| 6. Reply assistant | Claude drafts replies from the approved answers: Gmail drafts for emails, and suggestions for texts staff copy in. |
+| 7. Suggestion system | Staff suggestions in red, management's notes turned into blue edits, Slack alerts and announcements. |
+| Now | Supply reordering, review responses, booking by text and churn prediction. See [What we're building next](#what-were-building-next). |
 
 ## What staff get
 
@@ -83,24 +100,25 @@ Stage 1 shaped everything after it. I went through every step of the existing SO
 The system doesn't replace shadowing. New hires go through it first, so by the time they shadow someone they already understand the processes and the reasons behind them. Shadowing becomes a check that they really understand, plus practice on what can only be learned in person: client interactions, running equipment and fine-tuning. That takes much less time and energy from the person training them.
 
 ```mermaid
-flowchart LR
-    subgraph NH["New hire"]
-        L["Learns the SOPs<br/>steps, screenshots,<br/>audio and video"]
-        Q["Takes the<br/>edge-case quizzes"]
-        SH["Shadows<br/>a trainer"]
-    end
-    subgraph TR["Trainer"]
-        CK["Checks understanding,<br/>practices client interactions<br/>and equipment"]
-        SO{"Can they do it alone,<br/>without the manual<br/>or help?"}
-        FB["Reports questions<br/>that came up"]
-    end
-    subgraph SY["System"]
-        SG["Becomes a suggestion<br/>for the SOPs, quizzes<br/>or answers"]
-    end
-    L --> Q --> SH --> CK --> SO
-    SO -->|yes| OK["Signed off"]
-    SO -->|not yet| CK
-    CK --> FB --> SG
+flowchart TD
+    L["<b>New hire</b><br/>Learns the SOPs: steps,<br/>screenshots, audio, video"]:::st
+    Q["<b>New hire</b><br/>Takes the edge-case quizzes"]:::st
+    S["<b>New hire</b><br/>Shadows a trainer"]:::st
+    C["<b>Trainer</b><br/>Checks understanding, practices<br/>client care and equipment"]:::mg
+    D{"<b>Trainer</b><br/>Can they do it alone,<br/>without the manual or help?"}:::mg
+    OK["<b>Trainer</b><br/>Signs them off"]:::mg
+    F["<b>Trainer</b><br/>Reports questions that came up"]:::mg
+    SG["<b>Claude</b><br/>Turns them into a suggestion for<br/>the SOPs, quizzes or answers"]:::ai
+    L --> Q --> S --> C --> D
+    D -->|yes| OK
+    D -->|not yet| C
+    C --> F --> SG
+    classDef me fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef mg fill:#fde68a,stroke:#b45309,color:#111
+    classDef st fill:#dcfce7,stroke:#15803d,color:#111
+    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
+    classDef cl fill:#fce7f3,stroke:#be185d,color:#111
+    classDef db fill:#f3f4f6,stroke:#4b5563,color:#111
 ```
 
 A new hire is signed off on a task only when they can do it on their own, without the manual and without asking for help. Trainers also report the questions that come up during shadowing, and those become suggestions for the SOPs, the quizzes or the answers library.
@@ -118,28 +136,25 @@ Then it became a reply assistant:
 5. **Escalate when unsure.** If the staff member is unsure, or the question isn't covered, they escalate it to management. Once management approves an answer, it's added to the library.
 
 ```mermaid
-flowchart LR
-    subgraph CL["Client"]
-        M["Emails or<br/>texts a question"]
-    end
-    subgraph ST["Staff member"]
-        CP["Texts: copies the<br/>message into Claude"]
-        RV{"Reviews<br/>the draft"}
-        SE["Edits if needed<br/>and sends"]
-    end
-    subgraph AI["Claude"]
-        DR["Drafts a reply from<br/>approved answers only.<br/>Emails: draft saved in Gmail"]
-    end
-    subgraph MG["Management"]
-        AP["Approves an answer<br/>for the new question"]
-    end
-    LIB[("Approved<br/>answers library")]
+flowchart TD
+    M["<b>Client</b><br/>Emails or texts a question"]:::cl
+    CP["<b>Staff</b><br/>Copies the text into Claude"]:::st
+    DR["<b>Claude</b><br/>Drafts a reply from approved<br/>answers only. Email drafts<br/>are saved in Gmail."]:::ai
+    RV{"<b>Staff</b><br/>Reviews the draft"}:::st
+    SE["<b>Staff</b><br/>Edits if needed and sends"]:::st
+    AP["<b>Management</b><br/>Approves an answer<br/>for the new question"]:::mg
+    LIB[("Approved answers library")]:::db
     M -->|email| DR
     M -->|text| CP --> DR
     DR --> RV
     RV -->|confident| SE
-    RV -->|unsure or not covered| AP
-    AP --> LIB --> DR
+    RV -->|unsure or not covered| AP --> LIB --> DR
+    classDef me fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef mg fill:#fde68a,stroke:#b45309,color:#111
+    classDef st fill:#dcfce7,stroke:#15803d,color:#111
+    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
+    classDef cl fill:#fce7f3,stroke:#be185d,color:#111
+    classDef db fill:#f3f4f6,stroke:#4b5563,color:#111
 ```
 
 There were many escalations at first. As the library grew with each one, escalations became rare.
@@ -153,29 +168,27 @@ Once the system was running, ideas for improving the SOPs came from two places.
 **Management.** Management wanted a way to use what they learned from books and seminars, instead of letting good ideas sit in their heads. They record quick written or voice notes with the source and the ideas they liked. For example, they might note the principles of reciprocity and social proof from Robert Cialdini's *Influence*. Claude reviews the relevant SOP sections or approved answers as an expert in those principles would and suggests edits in blue.
 
 ```mermaid
-flowchart LR
-    subgraph ST["Staff and trainers"]
-        RS["Copy a section and<br/>write a suggestion in red"]
-    end
-    subgraph MG["Management"]
-        NT["Notes or voice notes<br/>from a book or seminar,<br/>with the source"]
-        DC{"Review and discuss"}
-        IM["Implement<br/>the change"]
-    end
-    subgraph AI["Claude"]
-        AL["Slack alert to<br/>management with a link"]
-        BL["Suggests edits in blue<br/>based on the principle"]
-        UD["Optional: upsides<br/>and downsides"]
-    end
-    subgraph AL2["All staff"]
-        AN["Slack message: what changed,<br/>a link and the reason"]
-    end
+flowchart TD
+    RS["<b>Staff or trainer</b><br/>Writes a suggestion in red"]:::st
+    NT["<b>Management</b><br/>Notes or voice notes from<br/>a book or seminar, with the source"]:::mg
+    AL["<b>Claude</b><br/>Slack alert to management"]:::ai
+    BL["<b>Claude</b><br/>Suggests edits in blue"]:::ai
+    DC{"<b>Management</b><br/>Review and discuss"}:::mg
+    UD["<b>Claude</b><br/>Upsides and downsides"]:::ai
+    IM["<b>Management</b><br/>Implements the change"]:::mg
+    AN["<b>All staff</b><br/>Slack message: what changed,<br/>a link and the reason"]:::st
+    X["Back to the author"]:::db
     RS --> AL --> DC
     NT --> BL --> DC
     DC -.->|bigger change| UD -.-> DC
-    DC -->|approved| IM
-    DC -->|rejected or revised| X["Back to<br/>the author"]
-    IM -->|automatic| AN
+    DC -->|approved| IM -->|automatic| AN
+    DC -->|rejected or revised| X
+    classDef me fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef mg fill:#fde68a,stroke:#b45309,color:#111
+    classDef st fill:#dcfce7,stroke:#15803d,color:#111
+    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
+    classDef cl fill:#fce7f3,stroke:#be185d,color:#111
+    classDef db fill:#f3f4f6,stroke:#4b5563,color:#111
 ```
 
 **Review.** Management reviews and discusses each suggestion. The colors show exactly what would change and who proposed it. For a bigger change, management can ask Claude to lay out the upsides and downsides, and add context Claude doesn't have.
