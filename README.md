@@ -17,7 +17,7 @@ I built the original system at Vital Cryotherapy Vancouver, where I work part-ti
 
 One change followed through the system, from a staff suggestion to the staff announcement and a client reply. It uses a made-up bike rental shop, so no real data appears. ([MP4 version](assets/sop-demo.mp4))
 
-![Walkthrough of one change: staff suggestion in red, Slack alert to management, Claude's blue edit, approval and automatic announcement, updated quiz, and a client reply drafted from approved answers](assets/sop-demo.gif)
+![Walkthrough of one change: staff suggestion in red, Slack alert to management, a question back to the author and a staff vote, Claude's blue edit, approval and automatic announcement, updated quiz, and a client reply drafted from approved answers](assets/sop-demo.gif)
 
 ## The problem
 
@@ -88,7 +88,7 @@ flowchart TB
 | 4. Edge-case quizzes | Quizzes and tests, mostly on edge cases. |
 | 5. Approved answers doc | One document of approved answers to the questions clients ask most, checked before replying. |
 | 6. Reply assistant | Claude drafts replies from the approved answers: Gmail drafts for emails, and suggestions for texts staff copy in. |
-| 7. Suggestion system | Staff suggestions in red, management's notes turned into blue edits, Slack alerts and announcements. |
+| 7. Suggestion system | Staff suggestions in red, management's notes turned into blue edits, questions back to the author, staff input and votes, Slack alerts and announcements. |
 | Now | Supply reordering, review responses, booking by text and churn prediction. See [What we're building next](#what-were-building-next). |
 
 ## What staff get
@@ -180,12 +180,16 @@ flowchart TD
     AL["<b>Claude</b><br/>Slack alert to management"]:::ai
     BL["<b>Claude</b><br/>Suggests edits in blue"]:::ai
     DC{"<b>Management</b><br/>Review and discuss"}:::mg
+    AQ["<b>Author</b><br/>Clarifies the idea<br/>with management"]:::st
+    VT["<b>All staff</b><br/>Give input and vote"]:::st
     UD["<b>Claude</b><br/>Upsides and downsides"]:::ai
     IM["<b>Management</b><br/>Implements the change"]:::mg
     AN["<b>All staff</b><br/>Slack message: what changed,<br/>a link and the reason"]:::st
     X["Back to the author"]:::db
     RS --> AL --> DC
     NT --> BL --> DC
+    DC -.->|"is this what you meant?"| AQ -.-> DC
+    DC -.->|bigger change| VT -.-> DC
     DC -.->|bigger change| UD -.-> DC
     DC -->|approved| IM -->|automatic| AN
     DC -->|rejected or revised| X
@@ -197,7 +201,12 @@ flowchart TD
     classDef db fill:#f3f4f6,stroke:#4b5563,color:#111
 ```
 
-**Review.** Management reviews and discusses each suggestion. The colors show exactly what would change and who proposed it. For a bigger change, management can ask Claude to lay out the upsides and downsides, and add context Claude doesn't have.
+**Review is a conversation, not a verdict.** Management reviews each suggestion, and the colors show exactly what would change and who proposed it. Management can do more than approve or reject:
+
+- **Ask the author.** Reply to the person who made the suggestion: "Here's what I'm thinking. Is this what you meant?" They work it out together before deciding.
+- **Ask all staff.** For a bigger change, especially one that affects how much effort a task takes, management shares the idea with the whole team, asks for input and lets people vote.
+- **Ask Claude.** Claude can lay out the upsides and downsides. Management adds the context Claude doesn't have.
+- **Revise or reject.** The suggestion goes back to its author with the reason.
 
 **Implementation.** Management implements approved changes. Implementing a change automatically sends a Slack message to all staff with what changed, a link to the section and the reason behind it. The goal is for staff to understand the reasoning, not just receive a new instruction.
 
@@ -249,6 +258,7 @@ At Vital, every change was checked by testing it with staff and then having mana
 - Escalations from the reply assistant went from frequent at launch to rare.
 - Client emails and texts are consistent in content, brand language and tone, whoever answers them.
 - Edge cases that used to live in people's heads are documented and covered by quizzes.
+- Engagement became visible. Because suggestions, answers and votes are attributed, management could see who consistently helped improve how the business runs. That gave them concrete examples to recognize when deciding on raises and promotions. Those decisions stayed with management, not with Claude.
 
 ## What I learned
 
@@ -323,6 +333,10 @@ erDiagram
     SOURCE_NOTE ||--o{ SUGGESTION : "leads to AI edits (blue)"
     SECTION ||--o{ SUGGESTION : "is the target of"
     SUGGESTION ||--o| REVIEW_DECISION : "is decided in"
+    SUGGESTION ||--o{ DISCUSSION_MESSAGE : "is discussed in"
+    PERSON ||--o{ DISCUSSION_MESSAGE : "writes"
+    SUGGESTION ||--o{ STAFF_VOTE : "is put to"
+    PERSON ||--o{ STAFF_VOTE : "casts"
     PERSON ||--o{ REVIEW_DECISION : "decides (management)"
     REVIEW_DECISION ||--o| ANNOUNCEMENT : "triggers when implemented"
     ANNOUNCEMENT }o--|| SECTION : "links to"
@@ -366,11 +380,24 @@ erDiagram
         string proposed_text
         string status "open, approved or rejected"
     }
+    DISCUSSION_MESSAGE {
+        string message_id PK
+        string suggestion_id FK
+        string person_id FK
+        string text "question, answer or input"
+        date sent_on
+    }
+    STAFF_VOTE {
+        string vote_id PK
+        string suggestion_id FK
+        string person_id FK
+        string vote "for, against or comment"
+    }
     REVIEW_DECISION {
         string decision_id PK
         string suggestion_id FK
         string decided_by FK "management"
-        string decision "approve, revise or reject"
+        string decision "approve, revise, reject or ask"
         string notes
         date decided_on
     }
@@ -464,7 +491,7 @@ erDiagram
 </details>
 
 **How to read it:**
-- **Changing an SOP.** A PERSON submits a SUGGESTION (red), or a SOURCE_NOTE from management leads to Claude's suggestions (blue). Each suggestion targets one SECTION and gets a REVIEW_DECISION from management. When management implements an approved change, it triggers an ANNOUNCEMENT that links to the section.
+- **Changing an SOP.** A PERSON submits a SUGGESTION (red), or a SOURCE_NOTE from management leads to Claude's suggestions (blue). Each suggestion targets one SECTION. It can be talked through in DISCUSSION_MESSAGES with its author, put to a STAFF_VOTE, and then gets a REVIEW_DECISION from management. When management implements an approved change, it triggers an ANNOUNCEMENT that links to the section.
 - **Learning an SOP.** An SOP is made of SECTIONS and STEPS, and each step can have MEDIA (screenshot, audio or video). A new hire takes QUIZ_ATTEMPTS and earns a SIGN_OFF from a trainer.
 - **Answering clients.** A CLIENT_MESSAGE gets a REPLY_DRAFT built from APPROVED_ANSWERS. Staff review and send it. If they escalate it, the ESCALATION produces a new approved answer.
 

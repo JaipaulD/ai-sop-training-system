@@ -37,6 +37,8 @@ Output: a review packet with:
 2. **The section**, with the approved text in black and the suggestion in red next to it.
 3. **Upsides and downsides**, but only if management asks for them. Base them on the SOP and the suggestion. Mark anything that depends on information you don't have as a question.
 4. **What else would change**: other SOPs, approved answers or quizzes that would need updating if it's approved.
+5. **If management asks, a question for the author.** Draft a short message that restates the suggestion in your own words and asks whether that's what they meant, for example: "Here's how I read your suggestion: ... Is that what you had in mind?" Don't change the suggestion itself.
+6. **If management asks, a request for staff input.** For a bigger change, draft a short message for all staff that explains the idea, what it would change in their work, and asks for comments and a vote (for, against or comment). Present the idea neutrally.
 
 ## Mode 3: Review through a principle
 

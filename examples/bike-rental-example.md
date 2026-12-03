@@ -42,6 +42,16 @@ A counter staff member copied step 5 and wrote:
 - Downside: lowers revenue on longer extensions.
 - Question: How many extensions run over 3 hours? Answering that would show how big the revenue change is.
 
+**A question back to the author** (management asked Claude to draft it)
+> Here's how I read your suggestion: once an extension goes past 3 hours, we stop charging hourly and charge the half-day rate for the whole extension. Is that what you had in mind, or did you mean only the hours past 3?
+
+> **Staff member:** The whole extension. That's what customers expect, since it's what a new half-day rental would cost.
+
+**Asking all staff for input** (a pricing change affects everyone at the counter)
+> **Proposed change: extension pricing.** For extensions over 3 hours, charge the half-day rate instead of the hourly rate. This changes what you quote at the counter and by text. Vote for or against, or add a comment, by Friday.
+>
+> Result: 6 for, 1 against. The one comment asked for a printed rate card at the counter, which was added.
+
 ---
 
 ## 4. A principle review (`sop-editor`, Mode 3)
