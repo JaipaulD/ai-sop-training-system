@@ -11,7 +11,13 @@ I built the original system at Vital Cryotherapy Vancouver, where I work part-ti
 | **Users** | Staff, new hires, trainers and management |
 | **Result** | New-hire training cut from about eight weeks to 2.5; reply escalations went from frequent to rare |
 
-**Jump to:** [How I built it, stage by stage](#how-i-built-it-one-stage-at-a-time) | [Full system map](#full-system-map) | [Full data model (ERD)](#full-data-model-erd)
+**Jump to:** [Demo](#demo) | [How I built it, stage by stage](#how-i-built-it-one-stage-at-a-time) | [Full system map](#full-system-map) | [Full data model (ERD)](#full-data-model-erd)
+
+## Demo
+
+One change followed through the system, from a staff suggestion to the staff announcement and a client reply. It uses a made-up bike rental shop, so no real data appears. ([MP4 version](assets/sop-demo.mp4))
+
+![Walkthrough of one change: staff suggestion in red, Slack alert to management, Claude's blue edit, approval and automatic announcement, updated quiz, and a client reply drafted from approved answers](assets/sop-demo.gif)
 
 ## The problem
 
@@ -472,5 +478,6 @@ erDiagram
 | [`templates/sop-template.md`](templates/sop-template.md) | The SOP structure every procedure follows |
 | [`examples/`](examples/) | A worked example for a made-up bike rental shop: a staff suggestion, Claude's review, the quiz update, the announcement and a client reply |
 | [`evals/evals.md`](evals/evals.md) | Test cases for each skill |
+| [`assets/`](assets/) | The demo walkthrough as a GIF and an MP4 |
 
 Jaipaul Dhaliwal
